@@ -383,6 +383,72 @@
       .filters { grid-template-columns: 1fr; }
       .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     }
+
+    /* Tampilan khusus HP */
+@media (max-width: 600px) {
+  .topbar { position: static; }
+  .topbar-inner { flex-wrap: nowrap; padding: 9px 11px; gap: 8px; }
+  .topbar-right { gap: 6px; }
+  .brand { gap: 8px; } .brand small { display: none; } .brand b { font-size: 14px; white-space: nowrap; }
+  .pill-date, .btn-logout { padding: 6px 9px !important; font-size: 11px !important; white-space: nowrap; }
+  .mentor-header { margin-bottom: 12px; gap: 10px; }
+  .mentor-header h1 { font-size: 19px; }
+  .mentor-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mentor-actions > * { width: 100%; justify-content: center; text-align: center; }
+  #btn-scan { grid-column: 1 / -1; height: 48px; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(135deg,#f28d74,#d9604a); }
+  .subtabs { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 6px; }
+  .subtab { padding: 8px 4px; font-size: 11px; }
+  .stats-row { gap: 9px; }
+  .stat-box { padding: 10px 14px; }
+  .stat-box.glass-panel b { font-size: 26px; margin-top: 2px; }
+  .panel { padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .filters { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .filters #f-search { grid-column: 1 / -1; height: 42px; font-size: 16px; }
+  .filters #f-reset { display: none; }
+  #subtab-attendance .table-wrap { overflow: visible; }
+  #subtab-attendance table, #subtab-attendance tbody { display: block; min-width: 0; }
+  #subtab-attendance thead { display: none; }
+  #subtab-attendance tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px; margin-bottom: 10px;
+    grid-template-areas: "name status" "class class" "in out" "wa wa" "send send";
+    background: rgba(255,250,246,.7); border: 1px solid #fff; border-bottom: 4px solid #e0a08c; border-radius: 18px;
+    box-shadow: 0 10px 20px -8px rgba(120,62,42,.3); }
+  #subtab-attendance td { display: block; padding: 0; border: 0; min-width: 0; }
+  #subtab-attendance td:nth-child(1) { grid-area: name; }
+  #subtab-attendance td:nth-child(2) { grid-area: class; font-size: 12px; font-weight: 700; color: #a8442f; }
+  #subtab-attendance td:nth-child(3) { grid-area: in; }
+  #subtab-attendance td:nth-child(4) { grid-area: out; }
+  #subtab-attendance td:nth-child(3), #subtab-attendance td:nth-child(4) { background: rgba(255,255,255,.7); border-radius: 12px; padding: 7px 12px; font-size: 18px; font-weight: 800; }
+  #subtab-attendance td:nth-child(3)::before, #subtab-attendance td:nth-child(4)::before { display: block; font-size: 10px; font-weight: 700; color: var(--muted); }
+  #subtab-attendance td:nth-child(3)::before { content: 'JAM DATANG'; }
+  #subtab-attendance td:nth-child(4)::before { content: 'JAM PULANG'; }
+  #subtab-attendance td:nth-child(5) { grid-area: status; justify-self: end; }
+  #subtab-attendance td:nth-child(6) { grid-area: wa; }
+  #subtab-attendance td:nth-child(6):has(.wa-empty-hint) { display: none; }
+  .wa-active-grid { grid-template-columns: 1fr; }
+  #subtab-attendance td:nth-child(7) { grid-area: send; }
+  #subtab-attendance .link-action { width: 100%; height: 40px; border-radius: 12px; background: rgba(204,251,222,.85); color: #166534; font-size: 13px; border: 1px solid #fff; border-bottom: 3px solid #5dbd86; }
+}
+
+    /* Rekap Kelas sebagai kartu di HP */
+    @media (max-width: 600px) {
+      #subtab-classes .table-wrap { overflow: visible; }
+      #subtab-classes table, #subtab-classes tbody { display: block; min-width: 0; }
+      #subtab-classes thead { display: none; }
+      #subtab-classes tr { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 14px; margin-bottom: 10px;
+        background: rgba(255,250,246,.7); border: 1px solid #fff; border-bottom: 4px solid #e0a08c; border-radius: 18px;
+        box-shadow: 0 10px 20px -8px rgba(120,62,42,.3); }
+      #subtab-classes td { grid-column: span 3; padding: 7px 12px; border: 0; border-radius: 12px; background: rgba(255,255,255,.7); font-size: 18px; font-weight: 800; }
+      #subtab-classes td::before { display: block; font-size: 10px; font-weight: 700; color: var(--muted); }
+      #subtab-classes td:nth-child(1) { grid-column: 1 / -1; padding: 0; background: none; font-size: 15px; color: #a8442f; }
+      #subtab-classes td:nth-child(2), #subtab-classes td:nth-child(3), #subtab-classes td:nth-child(4) { grid-column: span 2; }
+      #subtab-classes td:nth-child(2)::before { content: 'TOTAL'; }
+      #subtab-classes td:nth-child(3)::before { content: 'HADIR'; }
+      #subtab-classes td:nth-child(4)::before { content: 'BELUM HADIR'; }
+      #subtab-classes td:nth-child(5)::before { content: 'PULANG'; }
+      #subtab-classes td:nth-child(6)::before { content: 'BELUM PULANG'; }
+      #subtab-classes td:nth-child(3) { color: #16a34a; }
+      #subtab-classes td:nth-child(4) { color: #d97706; }
+    }
   </style>
 </head>
 <body>
