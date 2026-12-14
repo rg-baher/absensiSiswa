@@ -327,14 +327,26 @@
     .topbar-right .pill-date { border-bottom: 3px solid #b8bfcc; box-shadow: 0 6px 12px rgba(120,62,42,0.2), inset 0 2px 0 #fff; }
     .topbar-right #logout-btn { border-bottom: 3px solid #e11d48; box-shadow: 0 6px 12px rgba(190,30,60,0.24), inset 0 2px 0 rgba(255,255,255,0.85); }
     .topbar-right #logout-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
-    #scan-video { width: 100%; max-height: 48vh; aspect-ratio: 3/4; object-fit: cover; background: #000; border-radius: 16px; }
-    #scan-msg { margin: 10px 0; padding: 11px; border-radius: 12px; white-space: pre-line; font-size: 13px; background: rgba(255,255,255,0.7); }
-    #scan-msg.ok { background: #c9efd3; } #scan-msg.warn { background: #fde8bd; } #scan-msg.bad { background: #fbd0d8; }
-    #scan-now { width: 100%; height: 56px; border-radius: 16px; font-size: 18px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #f28d74, #d9604a); }
-    #scan-now:disabled { opacity: .5; }
-    .login-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .login-btn.alt { background: linear-gradient(135deg, #34c77b, #159a5b); box-shadow: 0 12px 24px rgba(21,154,91,.3); }
-    /* Mode scan: satu layar penuh seukuran HP */
+    #scan-stage { position: relative; border-radius: 18px; overflow: hidden; background: #000; }
+    #scan-video { display: block; width: 100%; max-height: 52vh; aspect-ratio: 3/4; object-fit: cover; }
+    #scan-frame { position: absolute; left: 14%; right: 14%; top: 22%; aspect-ratio: 1; border: 4px solid rgba(255,255,255,.9); border-radius: 22px; pointer-events: none; }
+    #scan-banner { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 12px; border-radius: 14px; background: rgba(20,20,28,.72); color: #fff; text-align: center; }
+    #scan-title { display: block; font-size: 19px; font-weight: 800; }
+    #scan-sub { display: block; font-size: 13px; margin-top: 2px; white-space: pre-line; }
+    #scan-stage.read #scan-frame { border-color: #fbbf24; box-shadow: 0 0 0 999px rgba(251,191,36,.25); }
+    #scan-stage.read #scan-banner { background: #b45309; }
+    #scan-stage.ok #scan-frame { border-color: #22c55e; box-shadow: 0 0 0 999px rgba(34,197,94,.3); }
+    #scan-stage.ok #scan-banner { background: #15803d; }
+    #scan-stage.bad #scan-frame { border-color: #f43f5e; box-shadow: 0 0 0 999px rgba(244,63,94,.3); }
+    #scan-stage.bad #scan-banner { background: #be123c; }
+    #scan-log { margin-top: 10px; max-height: 130px; overflow: auto; text-align: left; font-size: 12.5px; }
+    #scan-log div { padding: 8px 11px; margin-bottom: 6px; border-radius: 11px; background: rgba(255,255,255,.75); }
+    #scan-log div.ok { background: #c9efd3; } #scan-log div.bad { background: #fbd0d8; } #scan-log div.warn { background: #fde8bd; }
+    #busy { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: rgba(30,24,22,.45); }
+    #busy.show { display: grid; }
+    #busy div { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-radius: 18px; background: #fffaf6; font-weight: 700; }
+    #busy i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #f3c6bb; border-top-color: #d9604a; animation: spin .7s linear infinite; }
+    #updated-at { display: block; font-size: 11px; color: var(--muted); margin: -6px 0 12px; }
     #scan-modal.solo { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 12px; }
     #scan-modal.solo .modal-card { max-width: 440px; }
     #scan-modal.solo #scan-video { max-height: 56vh; }
@@ -513,6 +525,8 @@
           <small id="refresh-text" style="display:block; margin-top:5px; color:var(--muted);"></small>
         </div>
 
+        <small id="updated-at"></small>
+
         <div class="subtabs">
           <button type="button" class="subtab active" data-subtab="attendance">Daftar Presensi &amp; WA</button>
           <button type="button" class="subtab" data-subtab="classes">Rekap Kelas</button>
@@ -590,9 +604,12 @@
   <div class="modal-backdrop" id="scan-modal">
     <div class="modal-card small-modal">
       <h3 style="margin:0 0 12px;">Scan Presensi Siswa</h3>
-      <video id="scan-video" playsinline muted></video>
-      <div id="scan-msg" aria-live="polite"></div>
-      <button type="button" id="scan-now" disabled>SCAN</button>
+      <div id="scan-stage">
+        <video id="scan-video" playsinline muted></video>
+        <div id="scan-frame"></div>
+        <div id="scan-banner" aria-live="assertive"><span id="scan-title"></span><span id="scan-sub"></span></div>
+      </div>
+      <div id="scan-log"></div>
       <div class="modal-actions">
         <button type="button" class="btn-outline" id="scan-close">Tutup</button>
       </div>
@@ -615,7 +632,8 @@
       <pre id="wa-preview"></pre>
       <div class="modal-actions">
         <button type="button" class="btn-outline" id="wa-copy">Salin Teks</button>
-        <button type="button" class="btn-primary" id="wa-send">Buka WhatsApp</button>
+        <button type="button" class="btn-primary" id="wa-web">WhatsApp Web</button>
+        <button type="button" class="btn-primary" id="wa-send">WhatsApp App</button>
         <button type="button" class="btn-outline" id="wa-close">Tutup</button>
       </div>
     </div>
@@ -634,6 +652,7 @@
     </div>
   </div>
 
+  <div id="busy" role="status"><div><i></i><span>Membuka WhatsApp...</span></div></div>
   <div class="toast-box" id="toast-box"></div>
 
   <script>
@@ -645,6 +664,8 @@
         todayDate: '',
         viewDate: '',
         pickedDate: '',
+        version: 0,
+        writing: 0,
         students: [],
         attendance: {},
         wa: {},
@@ -692,16 +713,25 @@
           getInitialBundle: 'bundle',
           scanStudentAttendance: 'scan',
           updateWaStatus: 'wa',
+          getLiveData: 'live',
         };
         if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL)) {
           throw new Error('URL Apps Script (API_URL) belum diisi dengan benar.');
         }
-        const data = fnName === 'getInitialBundle' ? { token: state.token, date: arg }
+        const data = fnName === 'getInitialBundle' ? { token: state.token, date: arg && arg.date, fresh: arg && arg.fresh }
+          : fnName === 'getLiveData' ? { token: state.token, date: arg }
           : fnName === 'validateMentorSession' ? { token: arg }
           : arg;
         // Tanpa header Content-Type agar Apps Script tidak menolak permintaan (CORS)
-        const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: actions[fnName], data: data }) });
-        return res.json();
+        // Batas waktu supaya tidak menunggu tanpa akhir
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), fnName === 'getInitialBundle' ? 45000 : 30000);
+        try {
+          const res = await fetch(API_URL, { method: 'POST', signal: abort.signal, body: JSON.stringify({ action: actions[fnName], data: data }) });
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
       }
 
       function formatIdDate(isoDate) {
@@ -748,8 +778,8 @@
         return 'Halo Ayah/Bunda 😊\n\nKami informasikan bahwa *' + student.name + '* sudah hadir' + locationText + '.\n\n📅 *Tanggal:* ' + dateStr + '\n🕐 *Jam Datang:* ' + checkInText + ' WITA\n\nSemoga pembelajaran berjalan lancar hari ini. 🙏\n\n*Student Mentor*';
       }
 
-      async function loadBundle() {
-        const res = await callServer('getInitialBundle', state.pickedDate || null);
+      async function loadBundle(fresh) {
+        const res = await callServer('getInitialBundle', { date: state.pickedDate || null, fresh: Boolean(fresh) });
         if (res && res.code === 'SESSION_INVALID') showLogin();
         if (!res || !res.ok) {
           throw new Error((res && res.message) || 'Gagal memuat data');
@@ -764,6 +794,14 @@
         }));
         $('#today-label').textContent = formatIdDate(state.todayDate);
 
+        applyRecords(res);
+        renderFilters();
+        // Di mode scan daftar tidak ditampilkan, jadi tidak perlu digambar
+        if (state.mode !== 'scan') renderAll();
+        markUpdated();
+      }
+
+      function applyRecords(res) {
         const attMap = {};
         (res.attendance || []).forEach((row) => {
           const sid = String(row['ID Siswa'] || '').trim();
@@ -794,9 +832,38 @@
           };
         });
         state.wa = waMap;
+      }
 
-        renderFilters();
-        renderAll();
+      function markUpdated() {
+        $('#updated-at').textContent = 'Diperbarui otomatis · terakhir ' + new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA';
+      }
+
+      // Pembaruan otomatis: hanya presensi dan status WA, jadi ringan
+      let liveBusy = false;
+      async function loadLive() {
+        if (liveBusy || !state.token || state.mode === 'scan' || document.hidden || state.pickedDate) return;
+        if (state.writing || scanQueue.length || !state.students.length) return;
+        liveBusy = true;
+        const version = state.version;
+        try {
+          const res = await callServer('getLiveData', null);
+          if (res && res.code === 'SESSION_INVALID') return showLogin();
+          // Abaikan kalau ada perubahan lokal atau tanggal diganti selama menunggu
+          if (!res || !res.ok || version !== state.version || state.pickedDate) return;
+          const before = JSON.stringify([state.viewDate, state.attendance, state.wa]);
+          state.todayDate = state.viewDate = res.todayDate;
+          applyRecords(res);
+          if (before !== JSON.stringify([state.viewDate, state.attendance, state.wa])) {
+            $('#today-label').textContent = formatIdDate(state.todayDate);
+            $('#f-date').value = $('#f-date').max = state.todayDate;
+            renderLive();
+          }
+          markUpdated();
+        } catch (_) {
+          $('#updated-at').textContent = 'Koneksi lambat, mencoba lagi...';
+        } finally {
+          liveBusy = false;
+        }
       }
 
       function renderFilters() {
@@ -814,6 +881,11 @@
       }
 
       function renderAll() {
+        renderLive();
+        renderQrGrid();
+      }
+
+      function renderLive() {
         const total = state.students.length;
         const presentList = state.students.filter((s) => Boolean(state.attendance[s.id] && state.attendance[s.id].checkIn));
         const outList = state.students.filter((s) => Boolean(state.attendance[s.id] && state.attendance[s.id].checkOut));
@@ -826,7 +898,6 @@
 
         renderAttendanceTable();
         renderClassSummary();
-        renderQrGrid();
       }
 
       function waTypeLabel(type) {
@@ -1106,23 +1177,40 @@
         }
       }
 
-      // ===== Scan QR =====
-      const COOLDOWN_MS = 10 * 60 * 1000; // kartu yang sama diabaikan 10 menit
-      const lastScanned = {};
+      // ===== Scan QR: otomatis, penyimpanan berjalan di latar =====
       const scanCanvas = document.createElement('canvas');
+      const recorded = {};   // ID -> hasil yang sudah tersimpan (10 menit)
+      const inView = {};     // ID -> kapan terakhir terlihat di kamera
+      const scanQueue = [];
+      let saving = false;
       let stream = null;
-      let scanning = false;
       let cameraRequest = 0;
+      let bannerHold = 0;
+      let audio = null;
 
-      function scanMessage(kind, text) {
-        $('#scan-msg').className = kind;
-        $('#scan-msg').textContent = text;
+      function banner(kind, title, sub, holdMs) {
+        $('#scan-stage').className = kind;
+        $('#scan-title').textContent = title;
+        $('#scan-sub').textContent = sub || '';
+        clearTimeout(bannerHold);
+        if (holdMs) bannerHold = setTimeout(standby, holdMs);
       }
 
-      function setScanning(on) {
-        scanning = on;
-        $('#scan-now').disabled = on || !stream;
-        $('#scan-now').textContent = on ? 'Memproses...' : 'SCAN';
+      function standby() {
+        banner('', 'SIAP SCAN', 'Arahkan QR ke dalam kotak');
+      }
+
+      function beep(freq) {
+        if (navigator.vibrate) navigator.vibrate(freq > 500 ? 120 : [120, 80, 120]);
+        if (!audio) return;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.15;
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start();
+        osc.stop(audio.currentTime + 0.14);
       }
 
       function closeScanner() {
@@ -1130,15 +1218,18 @@
         if (stream) stream.getTracks().forEach((t) => t.stop());
         stream = null;
         $('#scan-video').srcObject = null;
-        setScanning(false);
+        clearTimeout(bannerHold);
         $('#scan-modal').classList.remove('open');
       }
 
       async function openScanner() {
         const request = ++cameraRequest;
         $('#scan-modal').classList.add('open');
-        setScanning(false);
-        scanMessage('', 'Membuka kamera...');
+        banner('', 'Membuka kamera...', '');
+        try {
+          audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+          audio.resume();
+        } catch (_) {}
         try {
           const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
           // Jendela sudah ditutup saat menunggu izin kamera
@@ -1146,61 +1237,166 @@
           stream = media;
           $('#scan-video').srcObject = media;
           await $('#scan-video').play();
-          setScanning(false);
-          scanMessage('', 'Arahkan kamera ke QR siswa, lalu tekan SCAN.');
+          standby();
+          readFrame(request);
         } catch (err) {
-          if (request === cameraRequest) scanMessage('bad', 'Kamera tidak bisa dibuka (' + err.name + '). Izinkan akses kamera di browser.');
+          if (request === cameraRequest) banner('bad', 'Kamera tidak bisa dibuka', 'Izinkan akses kamera di browser (' + err.name + ')');
         }
       }
 
-      function readFrame(deadline) {
+      function readFrame(request) {
+        if (request !== cameraRequest || !stream) return;
         const video = $('#scan-video');
-        if (!stream || !scanning) return;
-        if (video.videoWidth) {
-          scanCanvas.width = video.videoWidth;
-          scanCanvas.height = video.videoHeight;
+        if (video.videoWidth && window.jsQR) {
+          // Gambar diperkecil supaya pembacaan cepat di HP
+          const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+          scanCanvas.width = Math.round(video.videoWidth * scale);
+          scanCanvas.height = Math.round(video.videoHeight * scale);
           const ctx = scanCanvas.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(video, 0, 0);
+          ctx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
           const img = ctx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
-          const found = window.jsQR && jsQR(img.data, img.width, img.height);
-          if (found && found.data) return recordScan(found.data.trim());
+          const found = jsQR(img.data, img.width, img.height);
+          if (found && found.data.trim()) detected(found.data.trim());
         }
-        if (Date.now() > deadline) {
-          setScanning(false);
-          return scanMessage('bad', 'QR tidak terbaca. Dekatkan kartu lalu tekan SCAN lagi.');
-        }
-        setTimeout(() => readFrame(deadline), 200);
+        setTimeout(() => readFrame(request), 150);
       }
 
-      async function recordScan(id) {
+      function resultText(res) {
+        if (res.action === 'CHECK_IN') return 'DATANG ' + res.checkIn;
+        if (res.action === 'CHECK_OUT') return 'PULANG ' + res.checkOut;
+        if (res.action === 'ALREADY_IN') return 'Sudah tercatat datang ' + res.checkIn;
+        return 'Presensi hari ini sudah lengkap';
+      }
+
+      function detected(id) {
         const key = id.toUpperCase();
-        if (Date.now() - (lastScanned[key] || 0) < COOLDOWN_MS) {
-          setScanning(false);
-          return scanMessage('warn', 'Kartu ini baru saja discan. Tunggu 10 menit untuk scan lagi.');
+        const now = Date.now();
+        const stillHeld = now - (inView[key] || 0) < 2500;
+        inView[key] = now;
+        // Kartu yang masih di depan kamera tidak diproses dua kali
+        if (stillHeld) return;
+
+        const student = state.students.find((s) => s.id.toUpperCase() === key);
+        const name = student ? student.name : id;
+        const done = recorded[key];
+        if (done && now - done.at < 10 * 60 * 1000) {
+          beep(300);
+          return banner('read', 'SUDAH DIPROSES', name + '\n' + done.text, 2000);
         }
-        scanMessage('warn', 'Mencatat ' + id + '...');
-        try {
-          const res = await callServer('scanStudentAttendance', { token: state.token, studentId: id });
-          if (res.code === 'SESSION_INVALID') {
-            showLogin();
-            return toast(res.message);
+        if (scanQueue.some((item) => item.key === key)) {
+          return banner('read', 'MASIH DISIMPAN', name + '\nTidak perlu scan ulang', 2000);
+        }
+        beep(880);
+        banner('read', '✓ TERBACA, ANGKAT KARTU', name + '\nSedang disimpan...', 1800);
+        const row = document.createElement('div');
+        row.className = 'warn';
+        row.textContent = '⏳ ' + name + ' · menyimpan...';
+        $('#scan-log').prepend(row);
+        while ($('#scan-log').children.length > 20) $('#scan-log').lastChild.remove();
+        scanQueue.push({ id: id, key: key, name: name, row: row, token: state.token });
+        saveNext();
+      }
+
+      async function saveNext() {
+        if (saving || !scanQueue.length) return;
+        saving = true;
+        const item = scanQueue[0];
+        let res = null;
+        // Server sibuk atau koneksi putus: diulang otomatis, mentor tidak perlu scan lagi
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            res = await callServer('scanStudentAttendance', { token: item.token, studentId: item.id });
+          } catch (_) {
+            res = null;
           }
-          if (!res.ok) return scanMessage('bad', '❌ ' + (res.message || 'Gagal mencatat.'));
-          lastScanned[key] = Date.now();
-          const nama = res.student.name + ' (' + res.student.className + ')';
-          if (res.action === 'CHECK_IN') scanMessage('ok', '✅ DATANG ' + res.checkIn + ' WITA\n' + nama);
-          else if (res.action === 'CHECK_OUT') scanMessage('ok', '✅ PULANG ' + res.checkOut + ' WITA\n' + nama);
-          else scanMessage('warn', 'Presensi hari ini sudah lengkap\n' + nama);
-          if (navigator.vibrate) navigator.vibrate(150);
-          // Daftar langsung diperbarui ke data hari ini
-          if (state.mode === 'scan') return;
-          state.pickedDate = '';
-          loadBundle().catch(() => toast('Presensi tercatat, tekan Refresh untuk memperbarui daftar.'));
-        } catch (_) {
-          scanMessage('bad', '❌ Tidak terhubung ke server. Scan ulang.');
-        } finally {
-          setScanning(false);
+          if (res && res.code !== 'ATTENDANCE_BUSY') break;
+          item.row.textContent = '⏳ ' + item.name + ' · server sibuk, mengulang...';
+          await new Promise((r) => setTimeout(r, attempt * 1500));
         }
+        // Sudah keluar atau ganti login: hasil lama diabaikan
+        if (scanQueue[0] !== item) {
+          saving = false;
+          return saveNext();
+        }
+        scanQueue.shift();
+        saving = false;
+
+        if (res && res.code === 'SESSION_INVALID') {
+          scanQueue.length = 0;
+          showLogin();
+          return toast(res.message);
+        }
+        if (res && res.ok) {
+          const text = resultText(res);
+          const name = res.student.name;
+          const fresh = res.action === 'CHECK_IN' || res.action === 'CHECK_OUT';
+          recorded[item.key] = { at: Date.now(), text: text };
+          item.row.className = fresh ? 'ok' : 'warn';
+          item.row.textContent = (fresh ? '✅ ' : 'ℹ️ ') + name + ' · ' + text;
+          if (stream) banner(fresh ? 'ok' : 'read', (fresh ? '✓ ' : '') + text, name + ' (' + res.student.className + ')', 1800);
+          state.version++;
+          if (state.viewDate === res.date) {
+            state.attendance[res.student.id] = Object.assign({}, state.attendance[res.student.id], {
+              date: res.date, studentId: res.student.id, checkIn: res.checkIn, checkOut: res.checkOut,
+            });
+            if (state.mode !== 'scan') renderLive();
+          }
+        } else {
+          const reason = (res && res.message) || 'Tidak terhubung ke server.';
+          delete inView[item.key];
+          item.row.className = 'bad';
+          item.row.textContent = '❌ ' + item.name + ' · ' + reason + ' Scan ulang.';
+          beep(200);
+          if (stream) banner('bad', 'GAGAL, SCAN ULANG', item.name + '\n' + reason, 3000);
+          else toast(item.name + ': ' + reason);
+        }
+        saveNext();
+      }
+
+      window.addEventListener('beforeunload', (e) => {
+        if (scanQueue.length) e.preventDefault();
+      });
+
+      // ===== Kirim WhatsApp =====
+      let waPending = null;
+
+      function askDelivered() {
+        const target = waPending;
+        if (!target) return;
+        waPending = null;
+        clearTimeout(target.timer);
+        $('#busy').classList.remove('show');
+        openConfirmDeliveredModal(target.studentId, target.type);
+      }
+
+      // Pop up status muncul sendiri begitu pengguna kembali ke aplikasi ini
+      function waLeft() { if (waPending) waPending.left = true; }
+      function waBack() { if (waPending && waPending.left && !document.hidden) askDelivered(); }
+      window.addEventListener('blur', waLeft);
+      window.addEventListener('focus', waBack);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return waLeft();
+        waBack();
+        loadLive();
+      });
+
+      function sendWa(viaWeb) {
+        const studentId = state.activeWaStudentId;
+        const type = $('#wa-type-select').value;
+        const message = $('#wa-preview').textContent;
+        // Tanpa nomor tujuan: grup 1o1 dipilih di WhatsApp. Teks juga disalin sebagai cadangan.
+        if (navigator.clipboard) navigator.clipboard.writeText(message).catch(() => {});
+        const query = 'text=' + encodeURIComponent(message);
+        $('#wa-modal').classList.remove('open');
+        $('#busy').classList.add('show');
+        setTimeout(() => $('#busy').classList.remove('show'), 2500);
+        waPending = { studentId: studentId, type: type, left: false };
+        // Kalau browser tidak pernah berpindah, pop up tetap dimunculkan
+        waPending.timer = setTimeout(() => { if (waPending && !waPending.left) askDelivered(); }, 6000);
+        // Dibuka langsung dari klik supaya tidak diblokir browser
+        if (viaWeb) window.open('https://web.whatsapp.com/send?' + query, 'wa_web');
+        else window.location.href = 'whatsapp://send?' + query;
+        setWaProcessed(studentId, type);
       }
 
       function openWaModal(studentId) {
@@ -1220,7 +1416,8 @@
 
         sel.value = hasOut ? 'departure' : hasIn ? 'arrival' : isPast ? 'not-present' : 'absent';
 
-        $('#wa-modal-sub').textContent = student.name + ' · ' + (student.className || '-');
+        $('#wa-modal-sub').textContent = student.name + ' · ' + (student.className || '-') + ' · pilih grup 1o1 di WhatsApp';
+        $('#wa-web').style.display = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'none' : '';
         updateWaPreview();
         $('#wa-modal').classList.add('open');
       }
@@ -1231,12 +1428,25 @@
         $('#wa-preview').textContent = buildWaMessage(student, state.attendance[student.id], $('#wa-type-select').value);
       }
 
+      async function saveWa(data) {
+        state.writing++;
+        state.version++;
+        try {
+          const res = await callServer('updateWaStatus', data);
+          if (!res || !res.ok) toast((res && res.message) || 'Status WA belum tersimpan.');
+        } catch (_) {
+          toast('Status WA belum tersimpan, periksa koneksi.');
+        } finally {
+          state.writing--;
+        }
+      }
+
       async function setWaProcessed(studentId, type) {
         const nowIso = new Date().toISOString();
         setWaSlot(studentId, type, { status: 'processed', processedAt: nowIso });
         renderAttendanceTable();
         try {
-          await callServer('updateWaStatus', {
+          await saveWa({
             token: state.token,
             date: state.viewDate,
             studentId: studentId,
@@ -1266,7 +1476,7 @@
         renderAttendanceTable();
         toast(waTypeLabel(target.type) + ': Sudah Terkirim.');
         try {
-          await callServer('updateWaStatus', {
+          await saveWa({
             token: state.token,
             date: state.viewDate,
             studentId: target.studentId,
@@ -1286,7 +1496,8 @@
         if (soloScan) {
           // Langsung ke kamera, tanpa memuat dashboard
           $('#app-screen').style.display = 'none';
-          await openScanner();
+          openScanner();
+          loadBundle().catch(() => {});
           return;
         }
         $('#app-screen').style.display = 'block';
@@ -1300,6 +1511,9 @@
 
       function showLogin() {
         closeScanner();
+        scanQueue.length = 0;
+        waPending = null;
+        $('#scan-log').textContent = '';
         state.token = '';
         state.role = '';
         state.pickedDate = '';
@@ -1389,6 +1603,7 @@
       $('#btn-refresh').addEventListener('click', async () => {
         const btn = $('#btn-refresh');
         let pct = 0;
+        const started = Date.now();
         btn.disabled = true;
         $('#f-date').disabled = true;
         $('#btn-today').disabled = true;
@@ -1396,16 +1611,16 @@
         setRefreshProgress(0, 'Memuat data...');
         const timer = setInterval(() => {
           pct = Math.min(95, pct + Math.max(1, Math.round((95 - pct) / 12)));
-          setRefreshProgress(pct, 'Memuat data...');
+          setRefreshProgress(pct, 'Memuat data (' + Math.round((Date.now() - started) / 1000) + ' dtk)');
         }, 200);
         try {
-          await loadBundle();
+          await loadBundle(true);
           clearInterval(timer);
           setRefreshProgress(100, 'Selesai');
           toast('Data sudah di-refresh.');
         } catch (_) {
           clearInterval(timer);
-          $('#refresh-text').textContent = 'Gagal memuat data. Coba Refresh lagi.';
+          $('#refresh-text').textContent = 'Server terlalu lama atau koneksi putus. Coba Refresh lagi.';
           toast('Gagal refresh data.');
         } finally {
           btn.disabled = false;
@@ -1467,12 +1682,6 @@
 
       $('#btn-scan').addEventListener('click', openScanner);
       $('#scan-close').addEventListener('click', () => (state.mode === 'scan' ? showLogin() : closeScanner()));
-      $('#scan-now').addEventListener('click', () => {
-        setScanning(true);
-        scanMessage('warn', 'Membaca QR...');
-        readFrame(Date.now() + 5000);
-      });
-
       $('#wa-type-select').addEventListener('change', updateWaPreview);
 
       $('#wa-copy').addEventListener('click', async () => {
@@ -1486,15 +1695,10 @@
         toast('Pesan disalin. Status WA Diproses muncul di tabel.');
       });
 
-      $('#wa-send').addEventListener('click', async () => {
-        const sid = state.activeWaStudentId;
-        const wType = $('#wa-type-select').value;
-        const txt = $('#wa-preview').textContent;
-        $('#wa-modal').classList.remove('open');
-        await setWaProcessed(sid, wType);
-        toast('WhatsApp dibuka. Status WA Diproses muncul di tabel.');
-        window.location.href = 'whatsapp://send?text=' + encodeURIComponent(txt);
-      });
+      $('#wa-web').addEventListener('click', () => sendWa(true));
+      $('#wa-send').addEventListener('click', () => sendWa(false));
+
+      setInterval(loadLive, 15000);
 
       $('#wa-close').addEventListener('click', () => $('#wa-modal').classList.remove('open'));
 
