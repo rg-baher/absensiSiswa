@@ -327,6 +327,10 @@
     .topbar-right .pill-date { border-bottom: 3px solid #b8bfcc; box-shadow: 0 6px 12px rgba(120,62,42,0.2), inset 0 2px 0 #fff; }
     .topbar-right #logout-btn { border-bottom: 3px solid #e11d48; box-shadow: 0 6px 12px rgba(190,30,60,0.24), inset 0 2px 0 rgba(255,255,255,0.85); }
     .topbar-right #logout-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+    .login-btn.scan { height: 62px; font-size: 17px; background: linear-gradient(135deg, #34c77b, #12875a); box-shadow: 0 12px 24px rgba(21,154,91,.32); }
+    .login-btn.scan:hover { box-shadow: 0 16px 30px rgba(21,154,91,.4); }
+    .login-or { display: flex; align-items: center; gap: 10px; margin: 20px 0 14px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .login-or::before, .login-or::after { content: ''; flex: 1; height: 1px; background: rgba(100,107,125,.25); }
     #scan-stage { position: relative; border-radius: 18px; overflow: hidden; background: #000; }
     #scan-video { display: block; width: 100%; max-height: 52vh; aspect-ratio: 3/4; object-fit: cover; }
     #scan-frame { position: absolute; left: 14%; right: 14%; top: 22%; aspect-ratio: 1; border: 4px solid rgba(255,255,255,.9); border-radius: 22px; pointer-events: none; }
@@ -488,16 +492,15 @@
         <div class="login-logo">BAHER</div>
         <h1 id="login-greeting">Welcome</h1>
         <p>Ruang Kelas - Disiplin Hadir Siswa</p>
+        <button type="button" class="login-btn scan" id="login-scan">📷 Scan Presensi</button>
+        <div class="login-or">atau masuk Dashboard</div>
         <form id="login-form">
           <div class="pass-box">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
             <input id="login-password" type="password" required placeholder="Password" aria-label="Password" autocomplete="current-password" />
             <button type="button" id="pass-toggle">Lihat</button>
           </div>
-          <div class="login-choices">
-            <button type="submit" class="login-btn" id="login-submit" value="dashboard">📊 Dashboard</button>
-            <button type="submit" class="login-btn alt" id="login-scan" value="scan">📷 Scan</button>
-          </div>
+          <button type="submit" class="login-btn" id="login-submit">📊 Dashboard</button>
         </form>
       </div>
     </div>
@@ -713,6 +716,7 @@
           getInitialBundle: 'bundle',
           scanStudentAttendance: 'scan',
           updateWaStatus: 'wa',
+          scanLogin: 'scanlogin',
           getLiveData: 'live',
         };
         if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL)) {
@@ -1309,6 +1313,13 @@
           } catch (_) {
             res = null;
           }
+          if (res && res.code === 'SESSION_INVALID' && state.mode === 'scan') {
+            try {
+              await startScanSession();
+              item.token = state.token;
+              continue;
+            } catch (_) {}
+          }
           if (res && res.code !== 'ATTENDANCE_BUSY') break;
           item.row.textContent = '⏳ ' + item.name + ' · server sibuk, mengulang...';
           await new Promise((r) => setTimeout(r, attempt * 1500));
@@ -1497,7 +1508,6 @@
           // Langsung ke kamera, tanpa memuat dashboard
           $('#app-screen').style.display = 'none';
           openScanner();
-          loadBundle().catch(() => {});
           return;
         }
         $('#app-screen').style.display = 'block';
@@ -1531,10 +1541,9 @@
 
       $('#login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        state.mode = (e.submitter && e.submitter.value) || 'dashboard';
+        state.mode = 'dashboard';
         const password = $('#login-password').value;
         $('#login-submit').disabled = true;
-        $('#login-scan').disabled = true;
         try {
           // Password mentor dicoba dulu, lalu password admin
           let res = await callServer('mentorLogin', { role: 'teacher', password: password });
@@ -1560,11 +1569,41 @@
           toast((err && err.message) || 'Terjadi kesalahan saat login.');
         } finally {
           $('#login-submit').disabled = false;
-          $('#login-scan').disabled = false;
         }
       });
 
       $('#logout-btn').addEventListener('click', showLogin);
+
+      // Sesi khusus scan: hanya bisa mencatat presensi, tidak bisa membaca data siswa
+      async function startScanSession() {
+        const res = await callServer('scanLogin', null);
+        if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal membuka scan.');
+        state.token = res.token;
+        state.role = res.role;
+        state.mode = 'scan';
+        try {
+          sessionStorage.setItem('mentor_token', res.token);
+          sessionStorage.setItem('mentor_role', res.role);
+          sessionStorage.setItem('mentor_mode', 'scan');
+        } catch (_) {}
+      }
+
+      $('#login-scan').addEventListener('click', async () => {
+        // Suara harus disiapkan langsung dari klik (aturan browser HP)
+        try {
+          audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+          audio.resume();
+        } catch (_) {}
+        $('#login-scan').disabled = true;
+        try {
+          await startScanSession();
+          await showApp();
+        } catch (err) {
+          toast((err && err.message) || 'Gagal membuka scan.');
+        } finally {
+          $('#login-scan').disabled = false;
+        }
+      });
 
       $('#pass-toggle').addEventListener('click', () => {
         const hidden = $('#login-password').type === 'password';
