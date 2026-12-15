@@ -554,6 +554,99 @@
     #theme-menu span::after { content: ' ✓'; display: none; color: var(--accent-ink); }
     #theme-menu button[aria-pressed="true"] span::after { display: inline; }
     body:has(#scan-modal.open) #theme-fab, body:has(#scan-modal.open) #theme-menu { display: none; }
+
+    /* ===== Header: rata, bersih, profesional ===== */
+    .topbar { padding: 12px 24px 0; }
+    .topbar-inner {
+      max-width: 1152px; padding: 10px 16px; border-radius: 16px; gap: 14px;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.95); border-bottom: 1px solid rgba(255,255,255,0.95);
+      box-shadow: 0 1px 2px rgba(30,36,51,0.06), 0 8px 24px -8px rgba(30,36,51,0.18);
+    }
+    .brand { gap: 12px; }
+    .brand-badge {
+      min-width: 0; height: 38px; padding: 0 12px; border: 0; border-radius: 10px;
+      font-size: 13px; letter-spacing: 1px; text-shadow: none;
+      background: linear-gradient(135deg, var(--accent-light), var(--accent));
+      box-shadow: 0 2px 6px rgba(var(--accent-rgb), .35);
+    }
+    .brand b { font-size: 15px; font-weight: 700; letter-spacing: -.1px; }
+    .brand small { font-size: 11.5px; }
+    .topbar-right { gap: 10px; }
+    .topbar-right .pill-date {
+      padding: 0 14px; height: 36px; display: inline-flex; align-items: center; border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; color: #3b4254;
+      background: rgba(255,255,255,0.7); border: 1px solid rgba(30,36,51,0.1); box-shadow: none;
+    }
+    .topbar-right #logout-btn {
+      padding: 0 16px; height: 36px; display: inline-flex; align-items: center; border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; color: #b4233a;
+      background: rgba(244,63,94,0.08); border: 1px solid rgba(190,30,60,0.28); box-shadow: none;
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+    }
+    .topbar-right #logout-btn:hover { background: rgba(244,63,94,0.16); transform: none; }
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 12px 0; }
+      .topbar-inner { padding: 8px 10px; gap: 8px; }
+      .brand small { display: none; }
+      .topbar-right .pill-date, .topbar-right #logout-btn { height: 34px; padding: 0 10px; font-size: 11.5px; }
+    }
+
+    /* ===== Header: liquid glass 3D ===== */
+    .topbar-inner {
+      position: relative; overflow: hidden; border-radius: 24px; padding: 10px 16px;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.28) 38%, rgba(255,255,255,0.12) 62%, rgba(255,255,255,0.5) 100%),
+        rgba(255,255,255,0.22);
+      backdrop-filter: blur(28px) saturate(190%) brightness(1.05); -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.05);
+      border: 1px solid rgba(255,255,255,0.75); border-bottom: 1px solid rgba(255,255,255,0.45);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255,255,255,0.98),
+        inset 0 -2px 3px rgba(var(--accent-rgb), 0.12),
+        inset 0 0 26px rgba(255,255,255,0.38),
+        0 2px 4px rgba(30,36,51,0.08),
+        0 14px 30px -10px rgba(var(--accent-rgb), 0.38),
+        0 26px 44px -22px rgba(30,36,51,0.28);
+    }
+    /* kilau cairan di sisi atas */
+    .topbar-inner::before {
+      content: ''; position: absolute; left: 0; right: 0; top: 0; height: 50%; pointer-events: none; z-index: 0;
+      background: linear-gradient(rgba(255,255,255,0.55), rgba(255,255,255,0));
+    }
+    .topbar-inner > * { position: relative; z-index: 1; }
+
+    .brand-badge {
+      height: 40px; padding: 0 14px; border: 0; border-radius: 14px; letter-spacing: 1.2px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+      background: linear-gradient(160deg, var(--accent-light) 0%, var(--accent) 100%);
+      box-shadow:
+        inset 0 2px 1px rgba(255,255,255,0.65),
+        inset 0 -3px 4px rgba(0,0,0,0.18),
+        0 2px 3px rgba(0,0,0,0.14),
+        0 8px 16px -4px rgba(var(--accent-rgb), 0.55);
+    }
+    .topbar-right .pill-date, .topbar-right #logout-btn {
+      height: 38px; border-radius: 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .topbar-right .pill-date {
+      color: #2f3647; border: 1px solid rgba(255,255,255,0.85);
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.5));
+      box-shadow: inset 0 1.5px 1px #fff, inset 0 -2px 3px rgba(30,36,51,0.08), 0 2px 3px rgba(30,36,51,0.1), 0 8px 14px -6px rgba(30,36,51,0.22);
+    }
+    .topbar-right #logout-btn {
+      color: #a31c34; border: 1px solid rgba(255,255,255,0.8);
+      background: linear-gradient(180deg, rgba(255,205,214,0.85), rgba(251,146,167,0.5));
+      box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 -3px 4px rgba(190,30,60,0.2), 0 2px 3px rgba(190,30,60,0.14), 0 8px 14px -5px rgba(225,29,72,0.4);
+    }
+    .topbar-right #logout-btn:hover { transform: translateY(-1px); background: linear-gradient(180deg, rgba(255,205,214,0.95), rgba(251,146,167,0.65)); }
+    .topbar-right #logout-btn:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(190,30,60,0.25), 0 1px 2px rgba(190,30,60,0.14); }
+    @media (max-width: 600px) {
+      .topbar-inner { border-radius: 20px; }
+      .brand-badge { height: 36px; padding: 0 11px; }
+      .topbar-right .pill-date, .topbar-right #logout-btn { height: 34px; }
+    }
   </style>
 </head>
 <body>
