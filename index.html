@@ -6,6 +6,9 @@
   <title>Ruang Kelas · Student Mentor</title>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script>
+    try { var t = localStorage.getItem('app_theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (_) {}
+  </script>
   <style>
     :root {
       --glass-card: rgba(255, 249, 244, 0.56);
@@ -465,6 +468,92 @@
       #subtab-classes td:nth-child(3) { color: #16a34a; }
       #subtab-classes td:nth-child(4) { color: #d97706; }
     }
+
+    /* ===== Tema warna ===== */
+    :root {
+      --bg1: #f8c8b2; --bg2: #fce2c4; --bg3: #f5b8a3; --glow1: 249,168,132; --glow2: 253,211,153;
+      --accent: #e86f5c; --accent-light: #f39c88; --accent-ink: #a8442f; --accent-edge: #d9785f; --accent-rgb: 224,122,103;
+      --accent2: #34c77b; --accent2-dark: #12875a; --accent2-rgb: 21,154,91; --on-accent2: #fff;
+      --glass-card: rgba(255,249,244, 0.56); --topbar-bg: rgba(255,250,246, 0.62);
+      --coral: #e86f5c; --coral-soft: rgba(224,122,103, 0.16);
+    }
+    :root[data-theme="mint"] {
+      --bg1: #c9eedc; --bg2: #e8f8ef; --bg3: #b5e6d0; --glow1: 120,214,170; --glow2: 200,240,220;
+      --accent: #0f9d6e; --accent-light: #34c997; --accent-ink: #0b6b4b; --accent-edge: #2fae83; --accent-rgb: 15,157,110;
+      --accent2: #f0715a; --accent2-dark: #d9503a; --accent2-rgb: 240,113,90; --on-accent2: #fff;
+      --glass-card: rgba(244,255,250, 0.56); --topbar-bg: rgba(246,255,251, 0.62);
+      --coral: #0f9d6e; --coral-soft: rgba(15,157,110, 0.16);
+    }
+    :root[data-theme="lavender"] {
+      --bg1: #ddd2f5; --bg2: #f1eafc; --bg3: #cbbcec; --glow1: 175,150,235; --glow2: 233,215,250;
+      --accent: #8b6fd6; --accent-light: #b39ae8; --accent-ink: #5b3fa8; --accent-edge: #9d86de; --accent-rgb: 139,111,214;
+      --accent2: #f59340; --accent2-dark: #e07418; --accent2-rgb: 245,147,64; --on-accent2: #fff;
+      --glass-card: rgba(250,246,255, 0.56); --topbar-bg: rgba(251,248,255, 0.62);
+      --coral: #8b6fd6; --coral-soft: rgba(139,111,214, 0.16);
+    }
+    :root[data-theme="peach"] {
+      --bg1: #ffcfb4; --bg2: #ffe5d2; --bg3: #ffbcc6; --glow1: 255,160,120; --glow2: 255,205,170;
+      --accent: #f2784b; --accent-light: #ff9b73; --accent-ink: #b5391a; --accent-edge: #e8664a; --accent-rgb: 242,120,75;
+      --accent2: #14a7a0; --accent2-dark: #0b7f7a; --accent2-rgb: 20,167,160; --on-accent2: #fff;
+      --glass-card: rgba(255,248,242, 0.56); --topbar-bg: rgba(255,250,246, 0.62);
+      --coral: #f2784b; --coral-soft: rgba(242,120,75, 0.16);
+    }
+    :root[data-theme="langit"] {
+      --bg1: #c4e0ff; --bg2: #e6f2ff; --bg3: #b2d3fa; --glow1: 120,176,245; --glow2: 190,222,255;
+      --accent: #2b7de9; --accent-light: #5aa0f5; --accent-ink: #1a56b0; --accent-edge: #3b82f6; --accent-rgb: 43,125,233;
+      --accent2: #f5b400; --accent2-dark: #d99a00; --accent2-rgb: 245,180,0; --on-accent2: #3a2a00;
+      --glass-card: rgba(244,250,255, 0.56); --topbar-bg: rgba(247,251,255, 0.62);
+      --coral: #2b7de9; --coral-soft: rgba(43,125,233, 0.16);
+    }
+    :root[data-theme="sage"] {
+      --bg1: #dfe6cf; --bg2: #f6f1e2; --bg3: #cfd9bf; --glow1: 165,190,150; --glow2: 238,228,200;
+      --accent: #6f8f6a; --accent-light: #93ad8c; --accent-ink: #43603f; --accent-edge: #7f9b78; --accent-rgb: 111,143,106;
+      --accent2: #b08d57; --accent2-dark: #8f6f3d; --accent2-rgb: 176,141,87; --on-accent2: #fff;
+      --glass-card: rgba(252,249,240, 0.56); --topbar-bg: rgba(253,250,243, 0.62);
+      --coral: #6f8f6a; --coral-soft: rgba(111,143,106, 0.16);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 8% 12%, rgba(var(--glow1), 0.72), transparent 44%),
+        radial-gradient(circle at 86% 14%, rgba(var(--glow2), 0.78), transparent 46%),
+        radial-gradient(circle at 78% 86%, rgba(var(--glow1), 0.6), transparent 48%),
+        radial-gradient(circle at 18% 84%, rgba(var(--glow2), 0.7), transparent 46%),
+        linear-gradient(145deg, var(--bg1) 0%, var(--bg2) 48%, var(--bg3) 100%);
+      background-attachment: fixed;
+    }
+    .topbar-inner { background: linear-gradient(160deg, rgba(255,255,255,0.9), rgba(255,255,255,0.44) 55%, rgba(255,255,255,0.66)); border-bottom-color: var(--accent-edge); }
+    .brand-badge, .login-logo { background: linear-gradient(135deg, var(--accent-light), var(--accent)); border-bottom-color: var(--accent-ink); box-shadow: 0 10px 22px rgba(var(--accent-rgb), .38), inset 0 2px 0 rgba(255,255,255,.55); }
+    .login-btn { background: linear-gradient(135deg, var(--accent-light), var(--accent)); box-shadow: 0 12px 24px rgba(var(--accent-rgb), .34); }
+    .login-btn:hover { box-shadow: 0 16px 30px rgba(var(--accent-rgb), .42); }
+    .login-btn.scan, #btn-scan { background: linear-gradient(135deg, var(--accent2), var(--accent2-dark)); color: var(--on-accent2); box-shadow: 0 12px 24px rgba(var(--accent2-rgb), .34); }
+    .pass-box svg { stroke: var(--accent-ink); }
+    .pass-box button { color: var(--accent-ink); }
+    .pass-box:focus-within, .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .22); }
+    .orb-a { background: linear-gradient(135deg, var(--accent-light), var(--accent)); }
+    .orb-b { background: linear-gradient(135deg, var(--accent2), var(--accent2-dark)); }
+    .qr-class { color: var(--accent-ink); }
+    #refresh-bar { background: var(--accent) !important; }
+    #subtab-attendance td:nth-child(2), #subtab-classes td:nth-child(1) { color: var(--accent-ink); }
+    #subtab-attendance tr, #subtab-classes tr { border-bottom-color: var(--accent-edge); }
+    .stat-box b.stat-out { color: #e11d48; }
+
+    /* Tombol pilih tema */
+    #theme-fab { position: fixed; left: 14px; bottom: 14px; z-index: 40; width: 44px; height: 44px; border-radius: 50%; font-size: 20px;
+      background: rgba(255,255,255,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid #fff; border-bottom: 3px solid var(--accent-edge); box-shadow: 0 8px 18px rgba(0,0,0,.16); }
+    #theme-menu { position: fixed; left: 14px; bottom: 66px; z-index: 41; width: 230px; padding: 8px; border-radius: 18px; display: none;
+      background: rgba(255,252,249,.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid #fff; box-shadow: 0 16px 34px rgba(0,0,0,.2); }
+    #theme-menu.open { display: block; }
+    #theme-menu b { display: block; padding: 6px 8px 8px; font-size: 12px; color: var(--muted); }
+    #theme-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: left; }
+    #theme-menu button:hover { background: rgba(0,0,0,.05); }
+    #theme-menu button[aria-pressed="true"] { background: rgba(var(--accent-rgb), .14); }
+    #theme-menu i { width: 30px; height: 20px; border-radius: 7px; flex: none; border: 1px solid rgba(0,0,0,.08); }
+    #theme-menu span::after { content: ' ✓'; display: none; color: var(--accent-ink); }
+    #theme-menu button[aria-pressed="true"] span::after { display: inline; }
+    body:has(#scan-modal.open) #theme-fab, body:has(#scan-modal.open) #theme-menu { display: none; }
   </style>
 </head>
 <body>
@@ -653,6 +742,16 @@
         <button type="button" class="btn-primary" id="confirm-delivered-yes">Sudah Terkirim</button>
       </div>
     </div>
+  </div>
+
+  <button type="button" id="theme-fab" aria-label="Pilih tema warna" title="Tema warna">🎨</button>
+  <div id="theme-menu"><b>Tema warna</b>
+    <button type="button" data-theme-pick="koral" aria-pressed="false"><i style="background:linear-gradient(135deg,#f8c8b2 0%,#e86f5c 55%,#34c77b 100%)"></i><span>Koral (awal)</span></button>
+    <button type="button" data-theme-pick="mint" aria-pressed="false"><i style="background:linear-gradient(135deg,#c9eedc 0%,#0f9d6e 55%,#f0715a 100%)"></i><span>Mint segar</span></button>
+    <button type="button" data-theme-pick="lavender" aria-pressed="false"><i style="background:linear-gradient(135deg,#ddd2f5 0%,#8b6fd6 55%,#f59340 100%)"></i><span>Lavender lembut</span></button>
+    <button type="button" data-theme-pick="peach" aria-pressed="false"><i style="background:linear-gradient(135deg,#ffcfb4 0%,#f2784b 55%,#14a7a0 100%)"></i><span>Peach hangat</span></button>
+    <button type="button" data-theme-pick="langit" aria-pressed="false"><i style="background:linear-gradient(135deg,#c4e0ff 0%,#2b7de9 55%,#f5b400 100%)"></i><span>Langit cerah</span></button>
+    <button type="button" data-theme-pick="sage" aria-pressed="false"><i style="background:linear-gradient(135deg,#dfe6cf 0%,#6f8f6a 55%,#b08d57 100%)"></i><span>Sage & krem</span></button>
   </div>
 
   <div id="busy" role="status"><div><i></i><span>Membuka WhatsApp...</span></div></div>
@@ -1573,6 +1672,30 @@
       });
 
       $('#logout-btn').addEventListener('click', showLogin);
+
+      // ===== Tema warna (tersimpan di HP/laptop ini) =====
+      function applyTheme(name) {
+        const root = document.documentElement;
+        if (name && name !== 'koral') root.setAttribute('data-theme', name);
+        else root.removeAttribute('data-theme');
+        document.querySelectorAll('[data-theme-pick]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.themePick === (name || 'koral')));
+        });
+      }
+      let savedTheme = '';
+      try { savedTheme = localStorage.getItem('app_theme') || ''; } catch (_) {}
+      applyTheme(savedTheme);
+      $('#theme-fab').addEventListener('click', () => $('#theme-menu').classList.toggle('open'));
+      document.querySelectorAll('[data-theme-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          applyTheme(b.dataset.themePick);
+          try { localStorage.setItem('app_theme', b.dataset.themePick); } catch (_) {}
+          $('#theme-menu').classList.remove('open');
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#theme-menu, #theme-fab')) $('#theme-menu').classList.remove('open');
+      });
 
       // Sesi khusus scan: hanya bisa mencatat presensi, tidak bisa membaca data siswa
       async function startScanSession() {
